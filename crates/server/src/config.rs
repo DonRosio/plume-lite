@@ -23,6 +23,9 @@ pub struct Config {
     pub backup_keep: usize,
     /// Files served under `/download/` (the desktop client); `None` serves nothing.
     pub downloads_dir: Option<PathBuf>,
+    /// The site that publishes this server's legal notice, terms and privacy page, linked from
+    /// the home page (`LEGAL_URL`); `None` links to nothing.
+    pub legal_url: Option<String>,
     /// The LiveKit media server; `None` disables voice channels.
     pub livekit: Option<LiveKitConfig>,
 }
@@ -76,6 +79,7 @@ impl Default for Config {
             backup_dir: None,
             backup_keep: 7,
             downloads_dir: None,
+            legal_url: None,
             livekit: None,
         }
     }
@@ -102,9 +106,24 @@ impl Config {
             backup_dir,
             backup_keep: parse_or("BACKUP_KEEP", defaults.backup_keep)?.max(1),
             downloads_dir,
+            legal_url: legal_url()?,
             livekit: LiveKitConfig::from_env()?,
         })
     }
+}
+
+/// `LEGAL_URL`, without its final slash. It goes into the home page as is: only a plain address.
+fn legal_url() -> anyhow::Result<Option<String>> {
+    let Ok(raw) = std::env::var("LEGAL_URL") else { return Ok(None) };
+    let url = raw.trim().trim_end_matches('/');
+    if url.is_empty() {
+        return Ok(None);
+    }
+    let plain = url.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '/'));
+    if !url.starts_with("https://") || !plain {
+        anyhow::bail!("invalid value for LEGAL_URL: {raw:?} (expected an address such as https://example.com)");
+    }
+    Ok(Some(url.to_owned()))
 }
 
 fn parse_or<T>(key: &str, default: T) -> anyhow::Result<T>

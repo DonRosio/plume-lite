@@ -1777,6 +1777,12 @@ async fn instance_page_and_downloads() {
     assert!(info.get("client").is_none(), "no client to hand out yet");
     let page = app.http.get(app.url("/")).send().await.unwrap().text().await.unwrap();
     assert!(page.contains("pas encore disponible"));
+    assert!(!page.contains("mentions-legales") && !page.contains("{legal}"), "no LEGAL_URL, no link");
+    for (icon, kind) in [("/favicon.svg", "image/svg+xml"), ("/favicon.ico", "image/x-icon")] {
+        assert!(page.contains(&format!(r#"href="{icon}""#)));
+        let answer = app.http.get(app.url(icon)).send().await.unwrap();
+        assert_eq!((answer.status(), answer.headers()["content-type"].to_str().unwrap()), (StatusCode::OK, kind));
+    }
 
     let downloads = app.config.downloads_dir.clone().unwrap();
     std::fs::create_dir_all(&downloads).unwrap();
@@ -1817,6 +1823,15 @@ async fn instance_page_and_downloads() {
     assert!(page.contains(&linux.sha256));
     assert!(page.contains(plume_lite_server::downloads::public_key_base64()));
     assert!(page.contains(&format!("<code>http://{}</code>", app.addr)));
+}
+
+#[tokio::test]
+async fn home_links_to_the_legal_pages() {
+    let app = spawn_app(Config { legal_url: Some("https://example.com".to_owned()), ..no_rate_limit() }).await;
+    let page = app.http.get(app.url("/")).send().await.unwrap().text().await.unwrap();
+    for path in ["cgu/", "mentions-legales/", "confidentialite/#plume-lite"] {
+        assert!(page.contains(&format!(r#"href="https://example.com/{path}""#)), "{path}");
+    }
 }
 
 // --- Voice ---------------------------------------------------------------------------------------

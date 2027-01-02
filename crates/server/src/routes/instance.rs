@@ -37,17 +37,38 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Response
         }
         None => r#"<span class="muted">Le client n'est pas encore disponible sur ce serveur.</span>"#.to_owned(),
     };
+    let legal = state.config.legal_url.as_deref().map(legal_links).unwrap_or_default();
     let page = HOME
         .replace("{download}", &download)
+        .replace("{legal}", &legal)
         .replace("{address}", &address(&headers))
         .replace("{public_key}", downloads::public_key_base64());
     let mut response = Html(page).into_response();
-    // No script at all; inline styles only.
+    // No script at all; inline styles and the icon only.
     response.headers_mut().insert(
         header::CONTENT_SECURITY_POLICY,
-        HeaderValue::from_static("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+        HeaderValue::from_static("default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
     );
     response
+}
+
+/// `GET /favicon.svg` and `/favicon.ico`.
+pub async fn favicon_svg() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "image/svg+xml")], include_str!("../../assets/favicon.svg"))
+}
+
+pub async fn favicon_ico() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "image/x-icon")], include_bytes!("../../assets/favicon.ico").as_slice())
+}
+
+/// The terms one accepts by signing up, and the other legal pages of `LEGAL_URL`.
+fn legal_links(url: &str) -> String {
+    let name = url.trim_start_matches("https://");
+    format!(
+        r#"<p>En créant un compte, vous acceptez les <a href="{url}/cgu/">conditions d'utilisation</a>.</p>
+  <p class="muted legal"><a href="{url}">{name}</a> <a href="{url}/mentions-legales/">Mentions légales</a>
+    <a href="{url}/confidentialite/#plume-lite">Confidentialité</a></p>"#
+    )
 }
 
 /// A download button, with what it takes to check the file.
@@ -90,6 +111,8 @@ const HOME: &str = r#"<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plume Lite</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
   body { margin: 0; font-family: system-ui, sans-serif; background: #e3eefa; color: #1d2939; }
   main { max-width: 560px; margin: 0 auto; padding: 48px 20px; }
@@ -103,6 +126,7 @@ const HOME: &str = r#"<!doctype html>
   .hash { font-size: 12px; word-break: break-all; }
   code { background: #f3f8fe; padding: 1px 6px; border-radius: 4px; }
   a { color: inherit; }
+  .legal a { display: inline-block; margin-right: 16px; padding: 6px 0; }
   @media (prefers-color-scheme: dark) {
     body { background: #171c27; color: #e6ecf5; }
     h1 { color: #f5f8fc; }
@@ -128,6 +152,7 @@ const HOME: &str = r#"<!doctype html>
   <p class="muted hash">Chaque fichier est signé avec <a href="https://jedisct1.github.io/minisign/">minisign</a> :
     <code>minisign -Vm &lt;fichier&gt; -P {public_key}</code>. Une fois installé, le client vérifie
     lui-même la signature de ses mises à jour.</p>
+  {legal}
 </main>
 </body>
 </html>
