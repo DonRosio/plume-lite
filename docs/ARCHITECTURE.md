@@ -451,7 +451,7 @@ default one. No sound when one has muted one's own.
 | Listening to a voice channel without the right | Signed LiveKit tokens, valid 10 min for a single room, issued only to members; an identity that is no longer a member is ejected on arrival |
 | Fake voice events | LiveKit webhooks signed with the shared secret, body hash checked |
 | LiveKit's administration API | Never exposed: Caddy only relays the signalling (`/rtc`); the server calls it on the internal network |
-| Third-party component tampered with at build time | GitHub actions pinned by SHA; downloaded tools (gitleaks, the voice engine's prebuilt libwebrtc) checked against a SHA-256 pinned in the repository (`scripts/libwebrtc.json`); the LLVM repository key checked by its fingerprint; `cargo audit` every week |
+| Third-party component tampered with at build time | GitHub actions pinned by SHA; downloaded tools (gitleaks, the voice engine's prebuilt libwebrtc) checked against a SHA-256 pinned in the repository (`scripts/libwebrtc.json`); the LLVM repository key checked by its fingerprint; Dependabot alerts on the dependencies |
 | Modified client distributed (hacked server, file altered on the way) | Clients built and signed by the Release workflow (minisign, secret key in GitHub's secrets, never on the VPS); each signature is checked again with the repository's public key before publication; the download page shows SHA-256 and signature; the client checks the hash and signature of its updates with the public key it embeds before keeping them |
 
 TLS is terminated by the reverse proxy (Caddy obtains and renews the certificates by itself); the

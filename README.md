@@ -51,7 +51,7 @@ in English.
   and their minisign signature; the client downloads its updates, checks their hash and signature
   with the public key it embeds, and only then keeps them.
 - Verified build: GitHub actions pinned by SHA, the voice engine's prebuilt libwebrtc checked against
-  a SHA-256 pinned in the repository, weekly dependency audit and secret scan.
+  a SHA-256 pinned in the repository, secret scan on every push.
 - The client tells you when a new version is available.
 - Administration by commands on the server (registration codes, accounts, passwords) and a daily
   backup of the database.
@@ -146,10 +146,9 @@ started:
 cargo test -p plume-lite-client --test voice_call -- --ignored
 ```
 
-The GitHub Actions CI (`.github/workflows/ci.yml`) runs `fmt`, `clippy -D warnings` and the tests on
-every push, and every Monday `cargo audit` (vulnerable dependencies) and
-[gitleaks](https://github.com/gitleaks/gitleaks) over the whole history (committed secrets). Its
-actions are pinned by commit hash, and its token is read-only.
+The GitHub Actions CI (`.github/workflows/ci.yml`) runs `fmt`, `clippy -D warnings`, the tests
+and [gitleaks](https://github.com/gitleaks/gitleaks) over the whole history (committed secrets) on
+every push. Its actions are pinned by commit hash, and its token is read-only.
 
 ### Before committing
 
@@ -235,8 +234,8 @@ audit log), asked for security to come first in every choice, and tested and dep
 myself.
 
 The code was written with Claude, then checked: 98 tests, 24 of them end-to-end with a real SQLite
-database and a real WebSocket, strict static analysis, a Docker image built and run, a weekly
-dependency audit and secret scan, and trials of the interface with several accounts logged in at
+database and a real WebSocket, strict static analysis, a Docker image built and run, a
+secret scan, and trials of the interface with several accounts logged in at
 the same time. The architecture decisions and their alternatives are documented in
 [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
