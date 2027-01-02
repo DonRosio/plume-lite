@@ -191,8 +191,8 @@ docs/
 
 Environment variables, all optional (see `.env.example`): `DATABASE_PATH`, `BIND_ADDR`,
 `SESSION_TTL_DAYS`, `TRUST_PROXY`, `RATE_LIMIT`, `OPEN_REGISTRATION` (development only),
-`BACKUP_DIR`, `BACKUP_KEEP`, `DOWNLOADS_DIR`, `RUST_LOG`. Migrations are embedded and applied at
-start-up. The server listens on `127.0.0.1:8080` unless `BIND_ADDR` says otherwise: put a TLS reverse
+`BACKUP_DIR`, `BACKUP_KEEP`, `DOWNLOADS_DIR`, `LEGAL_URL`, `RUST_LOG`. Migrations are embedded and
+applied at start-up. The server listens on `127.0.0.1:8080` unless `BIND_ADDR` says otherwise: put a TLS reverse
 proxy in front of it (the client only speaks plain HTTP to this machine and private networks).
 
 The same binary is used for administration, for example to create a registration code:

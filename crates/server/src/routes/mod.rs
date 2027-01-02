@@ -93,6 +93,8 @@ pub fn router(state: AppState) -> Router {
     // Layers run outside-in from the bottom: request id → trace → … → handler.
     router
         .route("/", get(instance::home))
+        .route("/favicon.svg", get(instance::favicon_svg))
+        .route("/favicon.ico", get(instance::favicon_ico))
         .nest(API_PREFIX, api)
         .route(GATEWAY_PATH, get(gateway::upgrade))
         .route("/health", get(|| async { "ok" }))
