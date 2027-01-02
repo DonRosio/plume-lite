@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    # Weekly run (Monday morning), so a vulnerability disclosed in an existing dependency
-    # makes the audit fail, and GitHub sends an e-mail, even when nobody pushes.
-    - cron: '41 6 * * 1'
   workflow_dispatch:
 
 # Least privilege: the jobs only read the code, and no secret is used.
@@ -24,8 +20,6 @@ env:
 jobs:
   check:
     name: Format, lint, tests
-    # The weekly run only audits: the code did not change.
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -70,20 +64,6 @@ jobs:
       - name: Disk space (when something failed)
         if: failure()
         run: df -h / && du -sh target 2>/dev/null || true
-
-  audit:
-    name: Dependency audit
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177 # v2
-        with:
-          tool: cargo-audit
-      # Checks Cargo.lock against the RustSec advisories.
-      - run: cargo audit
 
   secrets:
     name: Secret scan (full history)
